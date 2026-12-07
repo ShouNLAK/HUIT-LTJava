@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách món ăn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4 class="mb-3">Danh sách món ăn</h4>
+
+            <div th:if="${thongBao != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${thongBao}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="mb-3 d-flex gap-2">
+                <a th:href="@{/mon-an/them}" class="btn btn-primary">+ Thêm món</a>
+                <a th:href="@{/mon-an/thong-ke}" class="btn btn-secondary">Thống kê</a>
+            </div>
+
+            <form th:action="@{/mon-an}" method="get" class="row g-2 mb-3">
+                <div class="col-md-5">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Tìm theo tên món...">
+                </div>
+                <div class="col-md-4">
+                    <select name="danhMuc" class="form-select">
+                        <option value="" th:selected="${danhMuc == ''}">Tất cả</option>
+                        <option value="Khai vị" th:selected="${danhMuc == 'Khai vị'}">Khai vị</option>
+                        <option value="Món chính" th:selected="${danhMuc == 'Món chính'}">Món chính</option>
+                        <option value="Tráng miệng" th:selected="${danhMuc == 'Tráng miệng'}">Tráng miệng</option>
+                        <option value="Đồ uống" th:selected="${danhMuc == 'Đồ uống'}">Đồ uống</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">Tìm</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên món</th>
+                        <th>Đơn vị tính</th>
+                        <th>Danh mục</th>
+                        <th>TG chế biến (phút)</th>
+                        <th>Còn lại</th>
+                        <th>Đơn giá</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(dsMonAn)}">
+                        <td colspan="8" class="text-center text-muted py-3">Không tìm thấy dữ liệu phù hợp</td>
+                    </tr>
+                    <tr th:each="mon, stt : ${dsMonAn}">
+                        <td th:text="${stt.count}"></td>
+                        <td th:text="${mon.tenMon}"></td>
+                        <td th:text="${mon.donViTinh}"></td>
+                        <td th:text="${mon.danhMuc}"></td>
+                        <td th:text="${mon.thoiGianCheBien}"></td>
+                        <td>
+                            <span th:if="${mon.soPhanConLai == 0}" class="badge bg-danger">Hết món</span>
+                            <span th:if="${mon.soPhanConLai > 0}" class="badge bg-success" th:text="${mon.soPhanConLai}"></span>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(mon.donGia, 1, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                        <td>
+                            <a th:href="@{/mon-an/sua/{id}(id=${mon.maMon})}" class="btn btn-warning btn-sm">Sửa</a>
+                            <button type="button" class="btn btn-danger btn-sm"
+                                    th:data-id="${mon.maMon}"
+                                    th:data-ten="${mon.tenMon}"
+                                    onclick="moModalXoa(this)">Xóa</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments :: footer}"></div>
+</div>
+
+<div class="modal fade" id="modalXoa" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc muốn xóa món "<span id="tenMonXoa"></span>"?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form id="formXoa" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function moModalXoa(btn) {
+        var id = btn.getAttribute("data-id");
+        var ten = btn.getAttribute("data-ten");
+        document.getElementById("tenMonXoa").textContent = ten;
+        document.getElementById("formXoa").action = "/mon-an/xoa/" + id;
+        var modal = new bootstrap.Modal(document.getElementById("modalXoa"));
+        modal.show();
+    }
+</script>
+</body>
+</html>

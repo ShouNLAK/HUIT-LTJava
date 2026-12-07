@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${monAn.maMon == null ? 'Thêm mới' : 'Cập nhật'}"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4 class="mb-3" th:text="${monAn.maMon == null ? 'Thêm mới' : 'Cập nhật'}"></h4>
+
+            <form th:action="@{/mon-an/luu}" th:object="${monAn}" method="post" novalidate>
+                <input type="hidden" th:field="*{maMon}" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="tenMon" class="form-label">Tên món</label>
+                        <input type="text" th:field="*{tenMon}" id="tenMon" class="form-control"
+                               th:classappend="${#fields.hasErrors('tenMon')} ? 'is-invalid'"
+                               placeholder="Nhập tên món">
+                        <div class="invalid-feedback" th:errors="*{tenMon}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="donViTinh" class="form-label">Đơn vị tính</label>
+                        <input type="text" th:field="*{donViTinh}" id="donViTinh" class="form-control"
+                               th:classappend="${#fields.hasErrors('donViTinh')} ? 'is-invalid'"
+                               placeholder="Ví dụ: Tô, Đĩa, Ly, Phần">
+                        <div class="invalid-feedback" th:errors="*{donViTinh}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="danhMuc" class="form-label">Danh mục</label>
+                        <select th:field="*{danhMuc}" id="danhMuc" class="form-select"
+                                th:classappend="${#fields.hasErrors('danhMuc')} ? 'is-invalid'">
+                            <option value="">-- Chọn danh mục --</option>
+                            <option value="Khai vị">Khai vị</option>
+                            <option value="Món chính">Món chính</option>
+                            <option value="Tráng miệng">Tráng miệng</option>
+                            <option value="Đồ uống">Đồ uống</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{danhMuc}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="thoiGianCheBien" class="form-label">Thời gian chế biến (phút)</label>
+                        <input type="number" th:field="*{thoiGianCheBien}" id="thoiGianCheBien" class="form-control"
+                               th:classappend="${#fields.hasErrors('thoiGianCheBien')} ? 'is-invalid'"
+                               placeholder="Từ 1 đến 120">
+                        <div class="invalid-feedback" th:errors="*{thoiGianCheBien}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="soPhanConLai" class="form-label">Số phần còn lại</label>
+                        <input type="number" th:field="*{soPhanConLai}" id="soPhanConLai" class="form-control"
+                               th:classappend="${#fields.hasErrors('soPhanConLai')} ? 'is-invalid'"
+                               placeholder="Nhập số phần còn lại">
+                        <div class="invalid-feedback" th:errors="*{soPhanConLai}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="donGia" class="form-label">Đơn giá (đ)</label>
+                        <input type="number" step="any" th:field="*{donGia}" id="donGia" class="form-control"
+                               th:classappend="${#fields.hasErrors('donGia')} ? 'is-invalid'"
+                               placeholder="Nhập đơn giá">
+                        <div class="invalid-feedback" th:errors="*{donGia}"></div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                    <a th:href="@{/mon-an}" class="btn btn-secondary">Quay lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments :: footer}"></div>
+</div>
+</body>
+</html>
